@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI API - Test Client</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group textarea,
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        .form-group textarea:focus,
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .response-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .response-box.show {
+            display: block;
+        }
+
+        .response-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .response-text {
+            color: #333;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(102, 126, 234, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .error-box {
+            background: #fee;
+            border-left: 5px solid #f44336;
+            color: #c00;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-box.show {
+            display: block;
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-button {
+                min-width: 150px;
+                font-size: 0.9rem;
+                padding: 12px 20px;
+            }
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .info-box h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Gemini AI API</h1>
+            <p>Test multimodal AI capabilities with Gemini 1.5 Flash</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('text')">📝 Text Generation</button>
+            <button class="tab-button" onclick="openTab('image')">🖼️ Image Analysis</button>
+            <button class="tab-button" onclick="openTab('document')">📄 Document Processing</button>
+            <button class="tab-button" onclick="openTab('audio')">🎵 Audio Transcription</button>
+        </div>
+
+        <!-- Text Tab -->
+        <div id="text" class="tab-content active">
+            <div class="card">
+                <div class="info-box">
+                    <h4>📝 Text Generation</h4>
+                    <p>Generate intelligent text responses from your prompts using Gemini AI.</p>
+                </div>
+                <form id="textForm" onsubmit="submitText(event)">
+                    <div class="form-group">
+                        <label for="textPrompt">Enter your prompt:</label>
+                        <textarea id="textPrompt" rows="5" placeholder="e.g., Explain quantum computing in simple terms..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Generate Response</button>
+                </form>
+                <div class="loading" id="textLoading">
+                    <div class="spinner"></div>
+                    <p>Generating response...</p>
+                </div>
+                <div class="error-box" id="textError"></div>
+                <div class="response-box" id="textResponse">
+                    <h3>AI Response:</h3>
+                    <div class="response-text" id="textResponseText"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Tab -->
+        <div id="image" class="tab-content">
+            <div class="card">
+                <div class="info-box">
+                    <h4>🖼️ Image Analysis</h4>
+                    <p>Upload an image and ask questions about it. Supports JPG, PNG, GIF, and WebP formats.</p>
+                </div>
+                <form id="imageForm" onsubmit="submitImage(event)">
+                    <div class="form-group">
+                        <label>Upload Image:</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="imageFile" accept="image/*" required onchange="updateFileName('imageFile', 'imageFileName')">
+                            <label for="imageFile" class="file-input-label">
+                                📤 Choose Image File
+                            </label>
+                        </div>
+                        <div class="file-name" id="imageFileName">No file selected</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="imagePrompt">What do you want to know about this image?</label>
+                        <textarea id="imagePrompt" rows="3" placeholder="e.g., Describe this image in detail..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Analyze Image</button>
+                </form>
+                <div class="loading" id="imageLoading">
+                    <div class="spinner"></div>
+                    <p>Analyzing image...</p>
+                </div>
+                <div class="error-box" id="imageError"></div>
+                <div class="response-box" id="imageResponse">
+                    <h3>AI Response:</h3>
+                    <div class="response-text" id="imageResponseText"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Tab -->
+        <div id="document" class="tab-content">
+            <div class="card">
+                <div class="info-box">
+                    <h4>📄 Document Processing</h4>
+                    <p>Upload a document and extract insights. Supports PDF and TXT formats.</p>
+                </div>
+                <form id="documentForm" onsubmit="submitDocument(event)">
+                    <div class="form-group">
+                        <label>Upload Document:</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="documentFile" accept=".pdf,.txt" required onchange="updateFileName('documentFile', 'documentFileName')">
+                            <label for="documentFile" class="file-input-label">
+                                📤 Choose Document File
+                            </label>
+                        </div>
+                        <div class="file-name" id="documentFileName">No file selected</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="documentPrompt">What do you want to do with this document?</label>
+                        <textarea id="documentPrompt" rows="3" placeholder="e.g., Summarize this document..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Process Document</button>
+                </form>
+                <div class="loading" id="documentLoading">
+                    <div class="spinner"></div>
+                    <p>Processing document...</p>
+                </div>
+                <div class="error-box" id="documentError"></div>
+                <div class="response-box" id="documentResponse">
+                    <h3>AI Response:</h3>
+                    <div class="response-text" id="documentResponseText"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audio Tab -->
+        <div id="audio" class="tab-content">
+            <div class="card">
+                <div class="info-box">
+                    <h4>🎵 Audio Transcription</h4>
+                    <p>Upload an audio file for transcription and analysis. Supports MP3 and WAV formats.</p>
+                </div>
+                <form id="audioForm" onsubmit="submitAudio(event)">
+                    <div class="form-group">
+                        <label>Upload Audio:</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="audioFile" accept="audio/*" required onchange="updateFileName('audioFile', 'audioFileName')">
+                            <label for="audioFile" class="file-input-label">
+                                📤 Choose Audio File
+                            </label>
+                        </div>
+                        <div class="file-name" id="audioFileName">No file selected</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="audioPrompt">What do you want to do with this audio?</label>
+                        <textarea id="audioPrompt" rows="3" placeholder="e.g., Transcribe this audio..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Process Audio</button>
+                </form>
+                <div class="loading" id="audioLoading">
+                    <div class="spinner"></div>
+                    <p>Processing audio...</p>
+                </div>
+                <div class="error-box" id="audioError"></div>
+                <div class="response-box" id="audioResponse">
+                    <h3>AI Response:</h3>
+                    <div class="response-text" id="audioResponseText"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+
+        function openTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function updateFileName(inputId, displayId) {
+            const input = document.getElementById(inputId);
+            const display = document.getElementById(displayId);
+            if (input.files.length > 0) {
+                display.textContent = `Selected: ${input.files[0].name}`;
+                display.style.color = '#667eea';
+                display.style.fontWeight = '600';
+            } else {
+                display.textContent = 'No file selected';
+            }
+        }
+
+        function showLoading(type, show) {
+            const loading = document.getElementById(`${type}Loading`);
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        function showError(type, message) {
+            const errorBox = document.getElementById(`${type}Error`);
+            errorBox.textContent = `❌ Error: ${message}`;
+            errorBox.classList.add('show');
+            setTimeout(() => {
+                errorBox.classList.remove('show');
+            }, 5000);
+        }
+
+        function showResponse(type, text) {
+            const responseBox = document.getElementById(`${type}Response`);
+            const responseText = document.getElementById(`${type}ResponseText`);
+            responseText.textContent = text;
+            responseBox.classList.add('show');
+        }
+
+        async function submitText(event) {
+            event.preventDefault();
+            const prompt = document.getElementById('textPrompt').value;
+            
+            // Hide previous response
+            document.getElementById('textResponse').classList.remove('show');
+            document.getElementById('textError').classList.remove('show');
+            
+            showLoading('text', true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/generate-text`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResponse('text', data.response);
+                } else {
+                    showError('text', data.error || 'Unknown error occurred');
+                }
+            } catch (error) {
+                showError('text', error.message);
+            } finally {
+                showLoading('text', false);
+            }
+        }
+
+        async function submitImage(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            formData.append('image', document.getElementById('imageFile').files[0]);
+            formData.append('prompt', document.getElementById('imagePrompt').value);
+            
+            document.getElementById('imageResponse').classList.remove('show');
+            document.getElementById('imageError').classList.remove('show');
+            
+            showLoading('image', true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/generate-from-image`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResponse('image', data.response);
+                } else {
+                    showError('image', data.error || 'Unknown error occurred');
+                }
+            } catch (error) {
+                showError('image', error.message);
+            } finally {
+                showLoading('image', false);
+            }
+        }
+
+        async function submitDocument(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            formData.append('document', document.getElementById('documentFile').files[0]);
+            formData.append('prompt', document.getElementById('documentPrompt').value);
+            
+            document.getElementById('documentResponse').classList.remove('show');
+            document.getElementById('documentError').classList.remove('show');
+            
+            showLoading('document', true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/generate-from-document`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResponse('document', data.response);
+                } else {
+                    showError('document', data.error || 'Unknown error occurred');
+                }
+            } catch (error) {
+                showError('document', error.message);
+            } finally {
+                showLoading('document', false);
+            }
+        }
+
+        async function submitAudio(event) {
+            event.preventDefault();
+            const formData = new FormData();
+            formData.append('audio', document.getElementById('audioFile').files[0]);
+            formData.append('prompt', document.getElementById('audioPrompt').value);
+            
+            document.getElementById('audioResponse').classList.remove('show');
+            document.getElementById('audioError').classList.remove('show');
+            
+            showLoading('audio', true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/generate-from-audio`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResponse('audio', data.response);
+                } else {
+                    showError('audio', data.error || 'Unknown error occurred');
+                }
+            } catch (error) {
+                showError('audio', error.message);
+            } finally {
+                showLoading('audio', false);
+            }
+        }
+    </script>
+</body>
+</html>
